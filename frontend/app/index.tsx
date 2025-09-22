@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   StatusBar,
   SafeAreaView,
+  Image,
 } from 'react-native';
 import { router } from 'expo-router';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
