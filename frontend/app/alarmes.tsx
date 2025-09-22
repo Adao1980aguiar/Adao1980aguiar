@@ -9,13 +9,15 @@ import {
   FlatList,
   Alert,
   ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import { router } from 'expo-router';
-import auth from '@react-native-firebase/auth';
+import { signOut } from 'firebase/auth';
+import { auth } from '../lib/firebase';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import ApiService from '../lib/api';
+import NotificationService from '../lib/notifications';
 
 interface Alarm {
   id: string;
@@ -25,37 +27,60 @@ interface Alarm {
   isActive: boolean;
   soundName: string;
   createdAt: string;
+  notificationIds?: string[];
 }
 
 export default function AlarmesScreen() {
   const [alarms, setAlarms] = useState<Alarm[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [user, setUser] = useState(null);
 
   useEffect(() => {
-    const currentUser = auth().currentUser;
+    const currentUser = auth.currentUser;
     if (!currentUser) {
       router.replace('/');
       return;
     }
     setUser(currentUser);
     loadAlarms();
+    
+    // Request notification permissions on component mount
+    NotificationService.requestPermissions();
   }, []);
 
   const loadAlarms = async () => {
     try {
       setIsLoading(true);
-      // Here we would fetch from your backend API
-      // For now, using AsyncStorage as placeholder
-      const savedAlarms = await AsyncStorage.getItem('alarms');
-      if (savedAlarms) {
-        setAlarms(JSON.parse(savedAlarms));
+      
+      // Try to load from backend first
+      try {
+        const backendAlarms = await ApiService.getAlarms();
+        setAlarms(backendAlarms);
+        
+        // Sync with AsyncStorage as backup
+        await AsyncStorage.setItem('alarms', JSON.stringify(backendAlarms));
+      } catch (apiError) {
+        console.warn('Backend unavailable, loading from AsyncStorage:', apiError);
+        
+        // Fallback to AsyncStorage
+        const savedAlarms = await AsyncStorage.getItem('alarms');
+        if (savedAlarms) {
+          setAlarms(JSON.parse(savedAlarms));
+        }
       }
     } catch (error) {
       console.error('Error loading alarms:', error);
+      Alert.alert('Erro', 'Falha ao carregar alarmes.');
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    await loadAlarms();
+    setIsRefreshing(false);
   };
 
   const handleSignOut = async () => {
@@ -69,8 +94,9 @@ export default function AlarmesScreen() {
           style: 'destructive',
           onPress: async () => {
             try {
-              await auth().signOut();
+              await signOut(auth);
               await AsyncStorage.clear();
+              await NotificationService.cancelAllAlarmNotifications();
               router.replace('/');
             } catch (error) {
               console.error('Sign out error:', error);
@@ -81,17 +107,45 @@ export default function AlarmesScreen() {
     );
   };
 
-  const toggleAlarm = async (alarmId: string) => {
-    const updatedAlarms = alarms.map(alarm =>
-      alarm.id === alarmId
-        ? { ...alarm, isActive: !alarm.isActive }
-        : alarm
-    );
-    setAlarms(updatedAlarms);
-    await AsyncStorage.setItem('alarms', JSON.stringify(updatedAlarms));
+  const toggleAlarm = async (alarm: Alarm) => {
+    try {
+      const updatedAlarm = { ...alarm, isActive: !alarm.isActive };
+      
+      // Try backend first
+      try {
+        await ApiService.toggleAlarm(alarm.id);
+      } catch (apiError) {
+        console.warn('Backend toggle failed:', apiError);
+      }
+      
+      // Update local state
+      const updatedAlarms = alarms.map(a =>
+        a.id === alarm.id ? updatedAlarm : a
+      );
+      setAlarms(updatedAlarms);
+      
+      // Update AsyncStorage
+      await AsyncStorage.setItem('alarms', JSON.stringify(updatedAlarms));
+      
+      // Handle notifications
+      if (updatedAlarm.isActive) {
+        // Schedule notifications
+        const notificationIds = await NotificationService.scheduleAlarmNotification(updatedAlarm);
+        updatedAlarm.notificationIds = notificationIds;
+      } else {
+        // Cancel notifications
+        if (alarm.notificationIds) {
+          await NotificationService.cancelAlarmNotifications(alarm.notificationIds);
+        }
+      }
+      
+    } catch (error) {
+      console.error('Error toggling alarm:', error);
+      Alert.alert('Erro', 'Falha ao alterar status do alarme.');
+    }
   };
 
-  const deleteAlarm = async (alarmId: string) => {
+  const deleteAlarm = async (alarm: Alarm) => {
     Alert.alert(
       'Excluir Alarme',
       'Tem certeza que deseja excluir este alarme?',
@@ -101,9 +155,30 @@ export default function AlarmesScreen() {
           text: 'Excluir',
           style: 'destructive',
           onPress: async () => {
-            const updatedAlarms = alarms.filter(alarm => alarm.id !== alarmId);
-            setAlarms(updatedAlarms);
-            await AsyncStorage.setItem('alarms', JSON.stringify(updatedAlarms));
+            try {
+              // Try backend first
+              try {
+                await ApiService.deleteAlarm(alarm.id);
+              } catch (apiError) {
+                console.warn('Backend delete failed:', apiError);
+              }
+              
+              // Update local state
+              const updatedAlarms = alarms.filter(a => a.id !== alarm.id);
+              setAlarms(updatedAlarms);
+              
+              // Update AsyncStorage
+              await AsyncStorage.setItem('alarms', JSON.stringify(updatedAlarms));
+              
+              // Cancel notifications
+              if (alarm.notificationIds) {
+                await NotificationService.cancelAlarmNotifications(alarm.notificationIds);
+              }
+              
+            } catch (error) {
+              console.error('Error deleting alarm:', error);
+              Alert.alert('Erro', 'Falha ao excluir alarme.');
+            }
           },
         },
       ]
@@ -138,7 +213,7 @@ export default function AlarmesScreen() {
         
         <TouchableOpacity
           style={[styles.toggleButton, item.isActive && styles.toggleButtonActive]}
-          onPress={() => toggleAlarm(item.id)}
+          onPress={() => toggleAlarm(item)}
         >
           <View style={[styles.toggleSwitch, item.isActive && styles.toggleSwitchActive]} />
         </TouchableOpacity>
@@ -155,7 +230,7 @@ export default function AlarmesScreen() {
         
         <TouchableOpacity
           style={[styles.actionButton, styles.deleteButton]}
-          onPress={() => deleteAlarm(item.id)}
+          onPress={() => deleteAlarm(item)}
         >
           <Ionicons name="trash-outline" size={16} color="#FF3B30" />
           <Text style={[styles.actionButtonText, styles.deleteButtonText]}>Excluir</Text>
@@ -210,6 +285,14 @@ export default function AlarmesScreen() {
           style={styles.alarmsList}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.alarmsListContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefreshing}
+              onRefresh={handleRefresh}
+              tintColor="#007AFF"
+              colors={['#007AFF']}
+            />
+          }
         />
       )}
 
