@@ -16,6 +16,8 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { format } from 'date-fns';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import ApiService from '../lib/api';
+import NotificationService from '../lib/notifications';
 
 const DAYS_OF_WEEK = [
   { key: 'sunday', label: 'Dom', fullName: 'Domingo' },
