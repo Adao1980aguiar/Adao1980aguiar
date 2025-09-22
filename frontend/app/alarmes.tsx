@@ -27,6 +27,7 @@ interface Alarm {
   isActive: boolean;
   soundName: string;
   createdAt: string;
+  updatedAt?: string;
   notificationIds?: string[];
 }
 
