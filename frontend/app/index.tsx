@@ -95,6 +95,16 @@ export default function LoginScreen() {
           <View style={styles.iconContainer}>
             <Ionicons name="alarm-outline" size={60} color="#007AFF" />
           </View>
+          
+          {/* Imagem de Pontualidade */}
+          <View style={styles.imageContainer}>
+            <Image 
+              source={{ uri: 'https://images.unsplash.com/photo-1674753777392-10a5c94faf94?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzR8MHwxfHNlYXJjaHw0fHxwb250dWFsaWRhZGV8ZW58MHx8fHwxNzU4NTc5NTA0fDA&ixlib=rb-4.1.0&q=85' }}
+              style={styles.punctualityImage}
+              resizeMode="cover"
+            />
+          </View>
+          
           <Text style={styles.title}>Pontual</Text>
           <Text style={styles.subtitle}>Seu despertador inteligente</Text>
         </View>
