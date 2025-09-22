@@ -11,7 +11,6 @@ import {
   Alert,
   ActivityIndicator,
   Switch,
-  Platform,
 } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -38,20 +37,15 @@ const SOUND_OPTIONS = [
 
 export default function CriarAlarmeScreen() {
   const [title, setTitle] = useState('');
-  const [selectedTime, setSelectedTime] = useState(new Date());
+  const [hours, setHours] = useState('07');
+  const [minutes, setMinutes] = useState('00');
   const [selectedDays, setSelectedDays] = useState([]);
   const [selectedSound, setSelectedSound] = useState('default');
   const [isActive, setIsActive] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [isRecurring, setIsRecurring] = useState(false);
-  const [showTimePicker, setShowTimePicker] = useState(false);
 
   const titleInputRef = useRef(null);
-
-  const handleTimeChange = () => {
-    // Simple time picker - we'll show input fields for hours and minutes
-    setShowTimePicker(!showTimePicker);
-  };
 
   const toggleDay = (dayKey) => {
     setSelectedDays(prev => {
@@ -78,6 +72,14 @@ export default function CriarAlarmeScreen() {
       return;
     }
 
+    // Validate hours and minutes
+    const h = parseInt(hours);
+    const m = parseInt(minutes);
+    if (h < 0 || h > 23 || m < 0 || m > 59) {
+      Alert.alert('Erro', 'Por favor, digite um horário válido (00:00 - 23:59).');
+      return;
+    }
+
     if (isRecurring && selectedDays.length === 0) {
       Alert.alert('Erro', 'Selecione pelo menos um dia da semana para alarmes recorrentes.');
       return;
@@ -89,7 +91,7 @@ export default function CriarAlarmeScreen() {
       const newAlarm = {
         id: Date.now().toString(),
         title: title.trim(),
-        time: format(selectedTime, 'HH:mm'),
+        time: `${hours.padStart(2, '0')}:${minutes.padStart(2, '0')}`,
         days: isRecurring ? selectedDays : [],
         soundName: selectedSound,
         isActive,
@@ -159,15 +161,39 @@ export default function CriarAlarmeScreen() {
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         {/* Time Picker */}
         <View style={styles.section}>
-          <TouchableOpacity
-            style={styles.timeButton}
-            onPress={() => setTimePickerVisibility(true)}
-          >
-            <Text style={styles.timeText}>
-              {format(selectedTime, 'HH:mm')}
-            </Text>
-            <Text style={styles.timeSubtext}>Toque para alterar</Text>
-          </TouchableOpacity>
+          <Text style={styles.sectionTitle}>Horário</Text>
+          <View style={styles.timeContainer}>
+            <TextInput
+              style={styles.timeInput}
+              value={hours}
+              onChangeText={(text) => {
+                if (text.length <= 2 && /^\d*$/.test(text)) {
+                  setHours(text);
+                }
+              }}
+              placeholder="07"
+              placeholderTextColor="#666"
+              keyboardType="numeric"
+              maxLength={2}
+            />
+            <Text style={styles.timeSeparator}>:</Text>
+            <TextInput
+              style={styles.timeInput}
+              value={minutes}
+              onChangeText={(text) => {
+                if (text.length <= 2 && /^\d*$/.test(text)) {
+                  setMinutes(text);
+                }
+              }}
+              placeholder="00"
+              placeholderTextColor="#666"
+              keyboardType="numeric"
+              maxLength={2}
+            />
+          </View>
+          <Text style={styles.timeDisplay}>
+            {`${hours.padStart(2, '0')}:${minutes.padStart(2, '0')}`}
+          </Text>
         </View>
 
         {/* Alarm Title */}
@@ -290,17 +316,9 @@ export default function CriarAlarmeScreen() {
             />
           </View>
         </View>
+        
+        <View style={{ height: 100 }} />
       </ScrollView>
-
-      {/* Time Picker Modal */}
-      <DateTimePickerModal
-        isVisible={isTimePickerVisible}
-        mode="time"
-        onConfirm={handleTimeConfirm}
-        onCancel={() => setTimePickerVisibility(false)}
-        is24Hour={true}
-        locale="pt_BR"
-      />
     </SafeAreaView>
   );
 }
@@ -355,23 +373,6 @@ const styles = StyleSheet.create({
   section: {
     marginVertical: 20,
   },
-  timeButton: {
-    alignItems: 'center',
-    backgroundColor: '#2a2a2a',
-    borderRadius: 20,
-    paddingVertical: 40,
-    marginBottom: 20,
-  },
-  timeText: {
-    fontSize: 48,
-    fontWeight: 'bold',
-    color: '#007AFF',
-    marginBottom: 8,
-  },
-  timeSubtext: {
-    fontSize: 16,
-    color: '#666',
-  },
   sectionTitle: {
     fontSize: 18,
     fontWeight: '600',
@@ -382,6 +383,37 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#666',
     marginTop: 2,
+  },
+  timeContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#2a2a2a',
+    borderRadius: 12,
+    paddingVertical: 20,
+    marginBottom: 10,
+  },
+  timeInput: {
+    backgroundColor: '#333',
+    borderRadius: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    fontSize: 24,
+    color: '#fff',
+    textAlign: 'center',
+    minWidth: 60,
+    marginHorizontal: 8,
+  },
+  timeSeparator: {
+    fontSize: 24,
+    color: '#007AFF',
+    fontWeight: 'bold',
+  },
+  timeDisplay: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: '#007AFF',
+    textAlign: 'center',
   },
   titleInput: {
     backgroundColor: '#2a2a2a',
