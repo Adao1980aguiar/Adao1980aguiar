@@ -91,20 +91,48 @@ export default function CriarAlarmeScreen() {
       setIsLoading(true);
 
       const newAlarm = {
-        id: Date.now().toString(),
         title: title.trim(),
         time: `${hours.padStart(2, '0')}:${minutes.padStart(2, '0')}`,
         days: isRecurring ? selectedDays : [],
         soundName: selectedSound,
         isActive,
-        createdAt: new Date().toISOString(),
       };
 
-      // Save to AsyncStorage (later we'll integrate with backend)
-      const existingAlarms = await AsyncStorage.getItem('alarms');
-      const alarms = existingAlarms ? JSON.parse(existingAlarms) : [];
-      alarms.push(newAlarm);
-      await AsyncStorage.setItem('alarms', JSON.stringify(alarms));
+      let savedAlarm;
+
+      // Try to save to backend first
+      try {
+        savedAlarm = await ApiService.createAlarm(newAlarm);
+        console.log('Alarm saved to backend:', savedAlarm);
+      } catch (apiError) {
+        console.warn('Backend save failed, using local storage:', apiError);
+        
+        // Fallback to AsyncStorage
+        savedAlarm = {
+          ...newAlarm,
+          id: Date.now().toString(),
+          createdAt: new Date().toISOString(),
+        };
+        
+        const existingAlarms = await AsyncStorage.getItem('alarms');
+        const alarms = existingAlarms ? JSON.parse(existingAlarms) : [];
+        alarms.push(savedAlarm);
+        await AsyncStorage.setItem('alarms', JSON.stringify(alarms));
+      }
+
+      // Schedule notifications if alarm is active
+      if (savedAlarm.isActive) {
+        try {
+          const notificationIds = await NotificationService.scheduleAlarmNotification(savedAlarm);
+          console.log('Notifications scheduled:', notificationIds);
+        } catch (notificationError) {
+          console.warn('Failed to schedule notifications:', notificationError);
+          Alert.alert(
+            'Aviso',
+            'Alarme criado, mas as notificações podem não funcionar. Verifique as permissões.'
+          );
+        }
+      }
 
       Alert.alert(
         'Sucesso!',
