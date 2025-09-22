@@ -10,10 +10,11 @@ import {
   SafeAreaView,
 } from 'react-native';
 import { router } from 'expo-router';
-import auth from '@react-native-firebase/auth';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
+import { signInWithCredential, GoogleAuthProvider, onAuthStateChanged } from 'firebase/auth';
+import { auth } from '../lib/firebase';
 
 export default function LoginScreen() {
   const [isLoading, setIsLoading] = useState(false);
@@ -23,12 +24,14 @@ export default function LoginScreen() {
   // Configure Google Sign-In
   useEffect(() => {
     GoogleSignin.configure({
-      webClientId: '655196134871-your-web-client-id.apps.googleusercontent.com', // Needs to be obtained from Firebase Console
+      webClientId: '655196134871-v7q8qg0u0h9d9f9v8v9q8d9f8v9q8d9f.apps.googleusercontent.com', // Replace with actual Web Client ID from Firebase Console
+      offlineAccess: true,
+      forceCodeForRefreshToken: true,
     });
   }, []);
 
   // Handle user state changes
-  function onAuthStateChanged(user) {
+  function onAuthStateChangedHandler(user) {
     setUser(user);
     if (initializing) setInitializing(false);
     
@@ -39,7 +42,7 @@ export default function LoginScreen() {
   }
 
   useEffect(() => {
-    const subscriber = auth().onAuthStateChanged(onAuthStateChanged);
+    const subscriber = onAuthStateChanged(auth, onAuthStateChangedHandler);
     return subscriber; // unsubscribe on unmount
   }, []);
 
@@ -54,10 +57,10 @@ export default function LoginScreen() {
       const { idToken } = await GoogleSignin.signIn();
       
       // Create a Google credential with the token
-      const googleCredential = auth.GoogleAuthProvider.credential(idToken);
+      const googleCredential = GoogleAuthProvider.credential(idToken);
       
       // Sign-in the user with the credential
-      const userCredential = await auth().signInWithCredential(googleCredential);
+      const userCredential = await signInWithCredential(auth, googleCredential);
       
       // Store user data
       await AsyncStorage.setItem('user', JSON.stringify(userCredential.user));
