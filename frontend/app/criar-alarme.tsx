@@ -48,9 +48,9 @@ export default function CriarAlarmeScreen() {
 
   const titleInputRef = useRef(null);
 
-  const handleTimeConfirm = (time) => {
-    setSelectedTime(time);
-    setTimePickerVisibility(false);
+  const handleTimeChange = () => {
+    // Simple time picker - we'll show input fields for hours and minutes
+    setShowTimePicker(!showTimePicker);
   };
 
   const toggleDay = (dayKey) => {
