@@ -267,7 +267,6 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Backend APIs Testing"
     - "Google Authentication Flow"
     - "Alarm Creation and Management"
     - "Push Notifications Scheduling"
