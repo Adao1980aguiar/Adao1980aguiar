@@ -41,10 +41,10 @@ export default function CriarAlarmeScreen() {
   const [selectedTime, setSelectedTime] = useState(new Date());
   const [selectedDays, setSelectedDays] = useState([]);
   const [selectedSound, setSelectedSound] = useState('default');
-  const [isTimePickerVisible, setTimePickerVisibility] = useState(false);
   const [isActive, setIsActive] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [isRecurring, setIsRecurring] = useState(false);
+  const [showTimePicker, setShowTimePicker] = useState(false);
 
   const titleInputRef = useRef(null);
 
