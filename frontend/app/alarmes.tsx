@@ -273,6 +273,15 @@ export default function AlarmesScreen() {
       {/* Alarms List */}
       {alarms.length === 0 ? (
         <View style={styles.emptyContainer}>
+          {/* Imagem de relógio com agenda */}
+          <View style={styles.emptyImageContainer}>
+            <Image 
+              source={{ uri: 'https://images.pexels.com/photos/714701/pexels-photo-714701.jpeg' }}
+              style={styles.clockScheduleImage}
+              resizeMode="cover"
+            />
+          </View>
+          
           <Ionicons name="alarm-outline" size={80} color="#333" />
           <Text style={styles.emptyTitle}>Nenhum alarme configurado</Text>
           <Text style={styles.emptySubtitle}>
