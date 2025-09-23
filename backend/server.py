@@ -17,10 +17,29 @@ ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
 # Initialize Firebase Admin
-firebase_admin_path = ROOT_DIR / "firebase-admin.json"
 if not firebase_admin._apps:
-    cred = credentials.Certificate(str(firebase_admin_path))
-    firebase_admin.initialize_app(cred)
+    # Load Firebase credentials from environment variables for security
+    firebase_config = {
+        "type": "service_account",
+        "project_id": os.getenv("FIREBASE_PROJECT_ID", "your-project-id"),
+        "private_key_id": os.getenv("FIREBASE_PRIVATE_KEY_ID", ""),
+        "private_key": os.getenv("FIREBASE_PRIVATE_KEY", "").replace('\\n', '\n'),
+        "client_email": os.getenv("FIREBASE_CLIENT_EMAIL", ""),
+        "client_id": os.getenv("FIREBASE_CLIENT_ID", ""),
+        "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+        "token_uri": "https://oauth2.googleapis.com/token",
+        "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+        "client_x509_cert_url": f"https://www.googleapis.com/robot/v1/metadata/x509/{os.getenv('FIREBASE_CLIENT_EMAIL', '').replace('@', '%40')}",
+        "universe_domain": "googleapis.com"
+    }
+    
+    # Only initialize if we have the required credentials
+    if firebase_config["project_id"] != "your-project-id" and firebase_config["private_key"]:
+        cred = credentials.Certificate(firebase_config)
+        firebase_admin.initialize_app(cred)
+        logging.info("Firebase Admin initialized with environment variables")
+    else:
+        logging.warning("Firebase credentials not found in environment variables. Please set FIREBASE_PROJECT_ID, FIREBASE_PRIVATE_KEY, etc.")
 
 # MongoDB connection
 mongo_url = os.environ['MONGO_URL']
