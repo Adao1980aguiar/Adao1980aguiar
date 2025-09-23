@@ -42,7 +42,7 @@ EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID="your-messaging-sender-id"
 
 ### 1. Firebase Console - Service Account (Backend)
 1. Go to [Firebase Console](https://console.firebase.google.com/)
-2. Select your project: `pontual-4d95b`
+2. Select your Firebase project
 3. Go to **Project Settings** → **Service Accounts**
 4. Click **Generate New Private Key**
 5. Download the JSON file
