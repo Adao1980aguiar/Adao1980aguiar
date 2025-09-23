@@ -25,7 +25,7 @@ export default function LoginScreen() {
   // Configure Google Sign-In
   useEffect(() => {
     GoogleSignin.configure({
-      webClientId: '655196134871-1a2b3c4d5e6f7g8h9i0j1k2l3m4n5o6p.apps.googleusercontent.com', // Placeholder - use real one from Firebase Console
+      webClientId: 'your-web-client-id.apps.googleusercontent.com', // Get from Firebase Console -> Authentication -> Sign-in method -> Google
       offlineAccess: true,
       forceCodeForRefreshToken: true,
     });
