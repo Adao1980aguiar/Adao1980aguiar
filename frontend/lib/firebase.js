@@ -1,14 +1,21 @@
 import { initializeApp, getApps } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
+import Constants from 'expo-constants';
 
+// Load Firebase configuration from environment variables for security
 const firebaseConfig = {
-  apiKey: "AIzaSyA2WFSZ0S2l6GYR5zuK1pC5dWM9iPsdYk0",
-  authDomain: "pontual-4d95b.firebaseapp.com",
-  projectId: "pontual-4d95b",
-  storageBucket: "pontual-4d95b.firebasestorage.app",
-  messagingSenderId: "655196134871",
-  appId: "1:655196134871:android:5ca715943314f9e2283f92"
+  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY || "your-firebase-api-key",
+  authDomain: `${process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID || "your-project-id"}.firebaseapp.com`,
+  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID || "your-project-id",
+  storageBucket: `${process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID || "your-project-id"}.firebasestorage.app`,
+  messagingSenderId: "your-messaging-sender-id", // Add to .env if needed
+  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID || "your-app-id"
 };
+
+// Check if Firebase is properly configured
+if (firebaseConfig.apiKey === "your-firebase-api-key") {
+  console.warn("⚠️ Firebase not configured: Please set EXPO_PUBLIC_FIREBASE_API_KEY, EXPO_PUBLIC_FIREBASE_PROJECT_ID, and EXPO_PUBLIC_FIREBASE_APP_ID in frontend/.env");
+}
 
 // Initialize Firebase
 let app;
@@ -20,4 +27,5 @@ if (getApps().length === 0) {
 
 // Initialize Firebase Auth
 export const auth = getAuth(app);
+export default app;
 export default app;
