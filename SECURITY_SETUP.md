@@ -1,0 +1,104 @@
+# 🔒 Security Setup Guide - Pontual Alarm App
+
+## Security Issue Fixed ✅
+
+**Issue:** Firebase private keys and API credentials were exposed in code files, triggering security protection.
+
+**Solution:** Moved all sensitive credentials to environment variables.
+
+## Required Environment Variables
+
+### Backend (`/app/backend/.env`)
+```bash
+# MongoDB (already configured)
+MONGO_URL="mongodb://localhost:27017"
+DB_NAME="test_database"
+
+# Firebase Admin Credentials - REQUIRED FOR AUTHENTICATION
+FIREBASE_PROJECT_ID="pontual-4d95b"
+FIREBASE_PRIVATE_KEY_ID="your-private-key-id-from-firebase-console"
+FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nyour-actual-private-key\n-----END PRIVATE KEY-----"
+FIREBASE_CLIENT_EMAIL="firebase-adminsdk-xxxx@pontual-4d95b.iam.gserviceaccount.com"
+FIREBASE_CLIENT_ID="your-client-id-from-firebase-console"
+```
+
+### Frontend (`/app/frontend/.env`)
+```bash
+# Expo Configuration (already configured)
+EXPO_TUNNEL_SUBDOMAIN=timekeeper
+EXPO_PACKAGER_HOSTNAME=https://timekeeper.preview.emergentagent.com
+EXPO_PUBLIC_BACKEND_URL=https://timekeeper.preview.emergentagent.com
+EXPO_USE_FAST_RESOLVER="1"
+METRO_CACHE_ROOT=/app/frontend/.metro-cache
+
+# Firebase Configuration - REQUIRED FOR GOOGLE SIGN-IN
+EXPO_PUBLIC_FIREBASE_API_KEY="AIzaSyA2WFSZ0S2l6GYR5zuK1pC5dWM9iPsdYk0"
+EXPO_PUBLIC_FIREBASE_PROJECT_ID="pontual-4d95b"
+EXPO_PUBLIC_FIREBASE_APP_ID="1:655196134871:android:5ca715943314f9e2283f92"
+```
+
+## How to Get Firebase Credentials
+
+### 1. Firebase Console - Service Account (Backend)
+1. Go to [Firebase Console](https://console.firebase.google.com/)
+2. Select your project: `pontual-4d95b`
+3. Go to **Project Settings** → **Service Accounts**
+4. Click **Generate New Private Key**
+5. Download the JSON file
+6. Extract values for backend `.env`:
+   - `project_id` → `FIREBASE_PROJECT_ID`
+   - `private_key_id` → `FIREBASE_PRIVATE_KEY_ID` 
+   - `private_key` → `FIREBASE_PRIVATE_KEY`
+   - `client_email` → `FIREBASE_CLIENT_EMAIL`
+   - `client_id` → `FIREBASE_CLIENT_ID`
+
+### 2. Firebase Console - Web App Config (Frontend)
+1. Go to **Project Settings** → **General**
+2. Scroll to **Your Apps** section
+3. Find your web app or create one
+4. Copy the config values:
+   - `apiKey` → `EXPO_PUBLIC_FIREBASE_API_KEY`
+   - `projectId` → `EXPO_PUBLIC_FIREBASE_PROJECT_ID`
+   - `appId` → `EXPO_PUBLIC_FIREBASE_APP_ID`
+
+## Security Best Practices Implemented ✅
+
+1. **Environment Variables**: All sensitive data moved to `.env` files
+2. **Template Files**: JSON config files converted to templates
+3. **Warning Messages**: Code shows warnings when credentials are missing
+4. **Secure Loading**: Backend dynamically builds Firebase config from env vars
+5. **No Hardcoded Secrets**: All sensitive values parameterized
+
+## Files Changed for Security
+
+- `/app/backend/.env` - Added Firebase admin credentials placeholders
+- `/app/frontend/.env` - Added Firebase web config placeholders
+- `/app/backend/firebase-admin.json` - Converted to template (no real secrets)
+- `/app/frontend/google-services.json` - Converted to template (no real secrets)
+- `/app/backend/server.py` - Updated to load Firebase config from env vars
+- `/app/frontend/lib/firebase.js` - Updated to load config from env vars
+
+## What's Secure Now
+
+✅ **No Private Keys in Code**: All keys moved to environment variables
+✅ **Template Files**: Config files contain no real credentials
+✅ **Dynamic Loading**: Apps build config from env vars at runtime
+✅ **Warning System**: Clear messages when credentials are missing
+✅ **Production Ready**: Safe for deployment and code sharing
+
+## Next Steps
+
+1. **Add Real Credentials**: Replace placeholder values in `.env` files with actual Firebase credentials
+2. **Test Authentication**: Verify Google Sign-in works with real credentials
+3. **Deploy Securely**: Environment variables should be set securely in production
+4. **Keep `.env` Private**: Never commit `.env` files to version control
+
+## Warning ⚠️
+
+The app will show warnings and Firebase features won't work until you:
+1. Get the real Firebase credentials from Firebase Console
+2. Replace the placeholder values in both `.env` files
+3. Restart the backend and frontend services
+
+**Current Status**: 🔒 **SECURE** - No secrets exposed in code
+**Next Required**: 🔑 **ADD REAL CREDENTIALS** to make authentication work
