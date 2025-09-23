@@ -15,11 +15,11 @@ MONGO_URL="mongodb://localhost:27017"
 DB_NAME="test_database"
 
 # Firebase Admin Credentials - REQUIRED FOR AUTHENTICATION
-FIREBASE_PROJECT_ID="pontual-4d95b"
-FIREBASE_PRIVATE_KEY_ID="your-private-key-id-from-firebase-console"
-FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nyour-actual-private-key\n-----END PRIVATE KEY-----"
-FIREBASE_CLIENT_EMAIL="firebase-adminsdk-xxxx@pontual-4d95b.iam.gserviceaccount.com"
-FIREBASE_CLIENT_ID="your-client-id-from-firebase-console"
+FIREBASE_PROJECT_ID="your-firebase-project-id"
+FIREBASE_PRIVATE_KEY_ID="your-private-key-id"
+FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nyour-private-key-content-here\n-----END PRIVATE KEY-----"
+FIREBASE_CLIENT_EMAIL="your-client-email@your-project.iam.gserviceaccount.com"
+FIREBASE_CLIENT_ID="your-client-id"
 ```
 
 ### Frontend (`/app/frontend/.env`)
