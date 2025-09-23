@@ -8,7 +8,7 @@ const firebaseConfig = {
   authDomain: `${process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID || "your-project-id"}.firebaseapp.com`,
   projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID || "your-project-id",
   storageBucket: `${process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID || "your-project-id"}.firebasestorage.app`,
-  messagingSenderId: "your-messaging-sender-id", // Add to .env if needed
+  messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "your-messaging-sender-id",
   appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID || "your-app-id"
 };
 
