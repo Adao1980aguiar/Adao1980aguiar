@@ -173,7 +173,7 @@ frontend:
     status_history:
       - working: true
         agent: "main"
-        comment: "Firebase configurado com credenciais do projeto pontual-4d95b"
+        comment: "Firebase configurado com credenciais do projeto (credenciais movidas para variáveis de ambiente por segurança)"
 
   - task: "Login Screen with Google Sign-in"
     implemented: true
