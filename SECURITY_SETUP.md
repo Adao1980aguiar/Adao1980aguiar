@@ -57,10 +57,11 @@ EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID="your-messaging-sender-id"
 1. Go to **Project Settings** → **General**
 2. Scroll to **Your Apps** section
 3. Find your web app or create one
-4. Copy the config values:
+4. Copy the config values from `firebaseConfig`:
    - `apiKey` → `EXPO_PUBLIC_FIREBASE_API_KEY`
    - `projectId` → `EXPO_PUBLIC_FIREBASE_PROJECT_ID`
    - `appId` → `EXPO_PUBLIC_FIREBASE_APP_ID`
+   - `messagingSenderId` → `EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`
 
 ## Security Best Practices Implemented ✅
 
