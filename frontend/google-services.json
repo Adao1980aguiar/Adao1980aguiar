@@ -1,13 +1,15 @@
 {
+  "_NOTE": "This is a template file. The actual Firebase credentials are loaded from environment variables in the frontend code for security.",
+  "_INSTRUCTIONS": "Replace the environment variables in frontend/.env with your actual Firebase project credentials",
   "project_info": {
-    "project_number": "655196134871",
-    "project_id": "pontual-4d95b",
-    "storage_bucket": "pontual-4d95b.firebasestorage.app"
+    "project_number": "your-project-number",
+    "project_id": "your-project-id",
+    "storage_bucket": "your-project-id.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:655196134871:android:5ca715943314f9e2283f92",
+        "mobilesdk_app_id": "your-app-id",
         "android_client_info": {
           "package_name": "com.pontual.app"
         }
@@ -15,7 +17,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyA2WFSZ0S2l6GYR5zuK1pC5dWM9iPsdYk0"
+          "current_key": "your-firebase-api-key"
         }
       ],
       "services": {
