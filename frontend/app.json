@@ -10,7 +10,10 @@
     "newArchEnabled": true,
     "description": "Pontual - Seu despertador inteligente com alarmes recorrentes e notificações push",
     "privacy": "public",
-    "platforms": ["ios", "android"],
+    "platforms": [
+      "ios",
+      "android"
+    ],
     "ios": {
       "supportsTablet": true,
       "googleServicesFile": "./google-services.json",
@@ -63,7 +66,9 @@
           "icon": "./assets/images/notification-icon.png",
           "color": "#ffffff"
         }
-      ]
+      ],
+      "expo-font",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true
