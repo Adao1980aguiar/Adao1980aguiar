@@ -14,7 +14,7 @@ from typing import Dict, Any, Optional
 import uuid
 
 # Backend URL from frontend environment
-BACKEND_URL = "https://timekeeper-93.preview.emergentagent.com/api"
+BACKEND_URL = "https://pontual-alarm.preview.emergentagent.com/api"
 
 class PontualBackendTester:
     def __init__(self):

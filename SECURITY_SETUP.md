@@ -26,8 +26,8 @@ FIREBASE_CLIENT_ID="your-client-id-from-firebase-console"
 ```bash
 # Expo Configuration (already configured)
 EXPO_TUNNEL_SUBDOMAIN=timekeeper
-EXPO_PACKAGER_HOSTNAME=https://timekeeper.preview.emergentagent.com
-EXPO_PUBLIC_BACKEND_URL=https://timekeeper.preview.emergentagent.com
+EXPO_PACKAGER_HOSTNAME=https://pontual-alarm.preview.emergentagent.com
+EXPO_PUBLIC_BACKEND_URL=https://pontual-alarm.preview.emergentagent.com
 EXPO_USE_FAST_RESOLVER="1"
 METRO_CACHE_ROOT=/app/frontend/.metro-cache
 
