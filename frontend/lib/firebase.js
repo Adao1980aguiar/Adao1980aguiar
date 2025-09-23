@@ -28,4 +28,3 @@ if (getApps().length === 0) {
 // Initialize Firebase Auth
 export const auth = getAuth(app);
 export default app;
-export default app;
