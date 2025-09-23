@@ -90,3 +90,7 @@ firebase-admin.json
 google-services.json
 *firebase*.json
 *credential*.json
+-e 
+# Environment files
+*.env
+*.env.*
