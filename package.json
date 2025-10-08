@@ -1,0 +1,27 @@
+{
+  "name": "openlayers-application",
+  "version": "1.0.0",
+  "description": "A modern OpenLayers web mapping application with interactive features",
+  "main": "app.js",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "serve": "npx http-server -p 8000",
+    "dev": "npx live-server --port=8000"
+  },
+  "keywords": [
+    "openlayers",
+    "maps",
+    "gis",
+    "web-mapping",
+    "interactive-maps"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "ol": "^8.2.0"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1",
+    "live-server": "^1.2.2"
+  }
+}
