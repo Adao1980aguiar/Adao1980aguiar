@@ -1,14 +1,26 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { signOut } from 'firebase/auth';
+import { auth } from './firebase';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_BACKEND_URL || 'http://localhost:3000/api';
 
 class ApiService {
-  async getAuthToken() {
+  async getAuthToken(forceRefresh = false) {
     try {
+      // Prefer the live Firebase user token; refresh when needed
+      if (auth?.currentUser) {
+        return await auth.currentUser.getIdToken(forceRefresh);
+      }
+
+      // Fallback to any persisted token shape if user isn't initialized yet
       const user = await AsyncStorage.getItem('user');
       if (user) {
         const userData = JSON.parse(user);
-        return userData.accessToken || userData.stsTokenManager?.accessToken;
+        return (
+          userData?.stsTokenManager?.accessToken ||
+          userData?.accessToken ||
+          null
+        );
       }
       return null;
     } catch (error) {
@@ -34,16 +46,51 @@ class ApiService {
         config.headers['Authorization'] = `Bearer ${token}`;
       }
 
-      console.log('Making request to:', url, 'with config:', config);
+      console.log('Making request to:', url, 'with method:', config.method || 'GET');
       
-      const response = await fetch(url, config);
-      
+      let response = await fetch(url, config);
+
+      // If unauthorized, try once with a forced token refresh
+      if (response.status === 401) {
+        const refreshedToken = await this.getAuthToken(true);
+        if (refreshedToken) {
+          const retryConfig = {
+            ...config,
+            headers: {
+              ...config.headers,
+              Authorization: `Bearer ${refreshedToken}`,
+            },
+          };
+          response = await fetch(url, retryConfig);
+        }
+      }
+
       if (!response.ok) {
+        if (response.status === 401) {
+          // Clear any stale session and sign out to force re-authentication
+          try {
+            await AsyncStorage.removeItem('user');
+          } catch {}
+          try {
+            if (auth) {
+              await signOut(auth);
+            }
+          } catch (e) {
+            console.warn('Sign out after 401 failed:', e?.message || e);
+          }
+        }
+
         const errorText = await response.text();
         throw new Error(`HTTP ${response.status}: ${errorText}`);
       }
 
-      return await response.json();
+      // Safely parse JSON when available
+      const contentType = response.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        return await response.json();
+      }
+      // No JSON body (e.g., 204 No Content)
+      return null;
     } catch (error) {
       console.error('API Request failed:', error);
       throw error;
