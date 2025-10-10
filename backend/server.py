@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Depends
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, Response
 from fastapi.security import HTTPBearer
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
@@ -87,9 +87,12 @@ async def get_current_user(token: str = Depends(security)):
         decoded_token = auth.verify_id_token(token.credentials)
         return decoded_token
     except Exception as e:
+        # Attach an opaque request id to help correlate client/server logs
+        request_id = str(uuid.uuid4())
+        logging.warning(f"Auth failure {request_id}: {e}")
         raise HTTPException(
             status_code=401,
-            detail=f"Invalid authentication credentials: {str(e)}"
+            detail=f"Invalid authentication credentials (request-id: {request_id})"
         )
 
 # Routes

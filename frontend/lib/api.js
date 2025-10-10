@@ -1,16 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { auth } from './firebase';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_BACKEND_URL || 'http://localhost:3000/api';
 
 class ApiService {
-  async getAuthToken() {
+  async getAuthToken(forceRefresh = false) {
     try {
-      const user = await AsyncStorage.getItem('user');
-      if (user) {
-        const userData = JSON.parse(user);
-        return userData.accessToken || userData.stsTokenManager?.accessToken;
-      }
-      return null;
+      const currentUser = auth.currentUser;
+      if (!currentUser) return null;
+      return await currentUser.getIdToken(forceRefresh);
     } catch (error) {
       console.error('Error getting auth token:', error);
       return null;
@@ -19,7 +17,7 @@ class ApiService {
 
   async makeRequest(endpoint, options = {}) {
     try {
-      const token = await this.getAuthToken();
+      let token = await this.getAuthToken();
       const url = `${API_BASE_URL}${endpoint}`;
       
       const config = {
@@ -34,13 +32,35 @@ class ApiService {
         config.headers['Authorization'] = `Bearer ${token}`;
       }
 
-      console.log('Making request to:', url, 'with config:', config);
+      console.log('Making request to:', url, 'with config:', { ...config, headers: { ...config.headers, Authorization: token ? 'Bearer [redacted]' : undefined } });
       
-      const response = await fetch(url, config);
+      let response = await fetch(url, config);
       
+      if (!response.ok && response.status === 401) {
+        console.warn('Request unauthorized (401). Attempting token refresh and single retry...');
+        token = await this.getAuthToken(true);
+        if (token) {
+          const retryConfig = {
+            ...config,
+            headers: {
+              ...config.headers,
+              Authorization: `Bearer ${token}`,
+            },
+          };
+          response = await fetch(url, retryConfig);
+        }
+      }
+
       if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`HTTP ${response.status}: ${errorText}`);
+        const errorText = await response.text().catch(() => '');
+        // Try to extract request-id either from header or from JSON/text body
+        let requestId = response.headers?.get?.('x-request-id');
+        if (!requestId && errorText) {
+          const match = errorText.match(/request-id:\s*([a-f0-9\-]+)/i);
+          if (match && match[1]) requestId = match[1];
+        }
+        const message = `HTTP ${response.status}${requestId ? ` (request-id: ${requestId})` : ''}: ${errorText || response.statusText}`;
+        throw new Error(message);
       }
 
       return await response.json();
